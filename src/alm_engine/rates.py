@@ -48,15 +48,30 @@ def forward_rate(
 def interpolate_zero_rate(zero_rates: pd.Series, maturity: float) -> float:
     """Return the zero rate at `maturity`, read off a quoted curve.
 
-    `zero_rates` is indexed by maturity in years, in increasing order; the
-    maturities can be any values, such as 0.25, 1, 2.6 and 5. Between two quotes
-    the zero rate is interpolated linearly.
+    `zero_rates` is indexed by maturity in years, in any order; the maturities
+    can be any values, such as 0.25, 1, 2.6 and 5. Between two quotes the zero
+    rate is interpolated linearly.
 
     Raises:
         ValueError: if `maturity` is before the first quote or after the last.
     """
-    raise NotImplementedError
+    zero_rates = zero_rates.sort_index()
+    if maturity in zero_rates.index:
+        return zero_rates[maturity]
+    elif maturity < zero_rates.index[0] or maturity > zero_rates.index[-1]:
+        raise ValueError("Maturity is before the first quote or after the last.")
 
+    # Find the two quotes that bracket the requested maturity.
+    lower_maturity = zero_rates.index[zero_rates.index <= maturity].max()
+    upper_maturity = zero_rates.index[zero_rates.index >= maturity].min()
+    lower_rate = zero_rates[lower_maturity]
+    upper_rate = zero_rates[upper_maturity]
+    # Interpolate linearly between the two quotes.
+    return lower_rate + (upper_rate - lower_rate) * (
+        (maturity - lower_maturity) / (upper_maturity - lower_maturity)
+    )
+
+    
 
 def forward_curve(zero_rates: pd.Series, grid: list[float]) -> pd.Series:
     """Return annualised forward rates for the periods between `grid` points.

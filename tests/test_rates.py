@@ -56,6 +56,11 @@ def test_interpolation_between_quotes(quotes):
     assert interpolate_zero_rate(quotes, 0.5) == pytest.approx(0.041)
 
 
+def test_interpolation_accepts_quotes_in_any_order(quotes):
+    shuffled = quotes.loc[[2.6, 0.25, 5.0, 1.0]]
+    assert interpolate_zero_rate(shuffled, 0.5) == pytest.approx(0.041)
+
+
 @pytest.mark.parametrize("maturity", [0.1, 6])
 def test_interpolation_rejects_maturity_outside_quotes(quotes, maturity):
     with pytest.raises(ValueError):
