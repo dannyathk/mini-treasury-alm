@@ -83,4 +83,13 @@ def forward_curve(zero_rates: pd.Series, grid: list[float]) -> pd.Series:
     for the period ending there. The first period starts today, so its value is
     the zero rate at the first grid point.
     """
-    raise NotImplementedError
+    forward_rates = [interpolate_zero_rate(zero_rates, grid[0])]
+    for i in range(1, len(grid)):
+        start = grid[i - 1]
+        end = grid[i]
+        forward_rate_value = forward_rate(
+            interpolate_zero_rate(zero_rates, start), start,
+            interpolate_zero_rate(zero_rates, end), end
+        )
+        forward_rates.append(forward_rate_value)
+    return pd.Series(forward_rates, index=grid)
