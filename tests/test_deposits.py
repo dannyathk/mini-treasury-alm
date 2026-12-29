@@ -50,6 +50,11 @@ def test_beta_rejects_a_missing_rate(deposit, driver):
         cumulative_beta(deposit, driver, JAN, MAR)
 
 
+def test_beta_allows_a_missing_rate_in_a_month_it_does_not_use(deposit, driver):
+    deposit[MAR + 2] = None
+    assert cumulative_beta(deposit, driver, JAN, MAR) == pytest.approx(0.30)
+
+
 def test_beta_rejects_a_negative_lag(deposit, driver):
     with pytest.raises(ValueError):
         cumulative_beta(deposit, driver, JAN, MAR, lag=-1)
