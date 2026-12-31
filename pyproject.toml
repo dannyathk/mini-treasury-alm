@@ -12,9 +12,11 @@ dependencies = [
     "numpy",
     "openpyxl",
     "pandas",
+    "statsmodels",
 ]
 
 [project.optional-dependencies]
+analysis = ["matplotlib"]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]
