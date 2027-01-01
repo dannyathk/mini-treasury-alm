@@ -17,9 +17,50 @@ It uses only public Bank of England data. It is not connected to any employer an
 | 5. Short-run dynamics | How does the deposit rate move towards its long-run level? | Error-correction model (ECM), with lags chosen by BIC | About 8% of the gap closes each month |
 | 6. Repricing lag | How long does pass-through take? | Response of the ECM to a 1 percentage point rise in SONIA | 70% complete by month 3, 90% by month 8 |
 
+## Key results
+
+### Long-run regression
+
+```
+D(t) = 0.112 + 0.478 × S(t) + gap(t)
+```
+
+`D` is the deposit rate and `S` is SONIA, both in percent. The long-run beta is **0.478**: when SONIA rises by 1 percentage point, the deposit rate eventually rises by about 0.48 points.
+
+Other estimates from the same data are close to this:
+
+| Estimate | Beta |
+|---|---|
+| Long-run regression | 0.48 |
+| ARDL model, long-run beta | 0.51 |
+| Cumulative beta, 2021-23 rises (against Bank Rate) | 0.50 |
+| Cumulative beta, 2024-26 cuts (against Bank Rate) | 0.45 |
+
 The chart shows the gap between the deposit rate and its long-run level. Deposit rates lagged well behind SONIA during the 2022-23 rises, then caught up.
 
 ![Deposit rate minus its long-run level](analysis/figures/long_run_gap.png)
+
+### Error-correction model
+
+```
+ΔD(t) = 0.001 + 0.083 × ΔS(t) + 0.204 × ΔS(t-1) + 0.184 × ΔD(t-1) - 0.076 × gap(t-1) + error(t)
+```
+
+| Term | Coefficient | Meaning |
+|---|---|---|
+| `ΔS(t)` | 0.083 | Passed on in the same month |
+| `ΔS(t-1)` | 0.204 | Passed on one month later |
+| `ΔD(t-1)` | 0.184 | Momentum from last month's change in the deposit rate |
+| `gap(t-1)` | -0.076 | Speed of adjustment: about 8% of last month's gap closes each month |
+
+Response of the deposit rate to a 1 percentage point rise in SONIA that stays in place:
+
+| Month | 1 | 2 | 3 | 6 | 12 | 24 |
+|---|---|---|---|---|---|---|
+| Rise in the deposit rate (points) | 0.08 | 0.33 | 0.39 | 0.42 | 0.45 | 0.47 |
+| Share of long-run beta | 17% | 69% | 81% | 88% | 94% | 98% |
+
+Most of the pass-through happens within three months. The rest arrives slowly.
 
 ## Limitations
 
@@ -52,10 +93,3 @@ python analysis/beta_example.py
 ```
 
 The tests run without any downloads. The analysis scripts need a workbook of Bank of England data, which is not committed. [data/README.md](data/README.md) lists the main series and describes the workbook layout.
-
-## How AI was used
-
-I used Claude Code as a tutor and coding assistant.
-
-- **I wrote** the coverage check, cumulative beta, long-run regression, and the discount factor, forward rate and interpolation functions. Claude supplied the function outlines and tests, and reviewed my code.
-- **Claude wrote** the data loader, the ECM and repricing lag functions, the tests and most of the setup and chart code. It also drafted this README.
